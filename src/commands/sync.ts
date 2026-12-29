@@ -1,4 +1,4 @@
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { readdirSync, readFileSync, existsSync, copyFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import chalk from 'chalk';
@@ -23,7 +23,8 @@ function resolvePath(p: string, label: string): string {
   if (resolved.includes('..')) {
     throw new Error(`Config error: ${label} contains path traversal sequence: ${resolved}`);
   }
-  if (!resolved.startsWith(home + '/') && resolved !== home) {
+  const child = relative(home, resolved);
+  if (isAbsolute(child) || child === '..' || child.startsWith('..' + sep)) {
     throw new Error(`Config error: ${label} resolves outside home directory: ${resolved}`);
   }
   return resolved;

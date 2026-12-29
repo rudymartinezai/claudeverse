@@ -1,12 +1,12 @@
 # Claudeverse
 
-> One config. Every Claude interface. Connected.
+Sync Claude instructions across projects from a single `CLAUDE.md` file. The TypeScript CLI writes a local configuration for Claude Code and generates Markdown you can paste into browser projects.
 
-Claude has seven interfaces across three ecosystems. Your instructions don't carry between them. Your terminal Claude knows your projects; your browser Claude doesn't; your mobile Claude forgets you every time. You paste the same context into every new chat forever.
+## Choose what to sync
 
-**Claudeverse fixes that.** Write one `CLAUDE.md`. Log your work as you go. Run `claudeverse sync`. Every Claude gets your identity, your rules, and a summary of what you've been working on lately.
-
----
+- **Instructions only.** Leave `ANTHROPIC_API_KEY` unset. Local generation works without it.
+- **Instructions and a daily summary.** With an API key configured, recent log entries may be sent to Anthropic for summarization. Review the logs first. API usage may cost money.
+- **Personal edits.** Put text you want to retain inside user blocks. Back up any unmarked local instructions before the first sync.
 
 ## Install
 
@@ -14,7 +14,7 @@ Claude has seven interfaces across three ecosystems. Your instructions don't car
 npm install -g claudeverse
 ```
 
-Node 18+.
+Node.js 20.19 or newer.
 
 ---
 
@@ -23,9 +23,6 @@ Node 18+.
 ```bash
 # One time — seed from your existing CLAUDE.md
 claudeverse init --import ~/.claude/CLAUDE.md
-
-# Set your API key for daily-log summarization
-export ANTHROPIC_API_KEY=sk-ant-...
 
 # Daily — log what you do
 claudeverse log "shipped the auth fix"
@@ -102,7 +99,7 @@ You can also add your own `<!-- claudeverse:user:start my-id -->` blocks anywher
 
 ---
 
-## Safety — Claudeverse never destroys your config
+## Backups and recovery
 
 | Backup | When it's made | Purpose |
 |---|---|---|
@@ -121,29 +118,29 @@ cp ~/.claude/CLAUDE.md.pre-claudeverse ~/.claude/CLAUDE.md
 
 See **[USAGE.md](USAGE.md)** for the full breakdown of which Claude interfaces auto-read your config and which need a one-time paste.
 
-Short version:
-
-- **Local Claudes** (Claude Code, Desktop, VS Code, JetBrains) — Read `~/.claude/CLAUDE.md` automatically after every sync. You do nothing.
-- **Browser Claudes** (Claude.ai Projects, Cowork) — Paste your clipboard into Project Instructions once. Claudeverse copies the right content to your clipboard on every sync.
-- **Mobile Claude** — Inherits from browser Projects.
+Claude Code can read the generated `~/.claude/CLAUDE.md`. For browser projects, paste the generated instructions into the project settings after each update. Check the generated text before sharing it.
 
 ---
 
 ## Requirements
 
-- Node 18 or higher
+- Node.js 20.19 or newer
 - `ANTHROPIC_API_KEY` (optional — for daily-log summarization; sync still works without it)
 
 ---
+
+## Related tools
+
+Use [Claude Codestart](https://github.com/codebloodedai/claude-codestart) for a session briefing from local notes and Git. Use [Claude Cortex](https://github.com/codebloodedai/claude-cortex) to search project notes.
 
 ## Develop locally
 
 ```bash
 git clone https://github.com/rudymartinezai/claudeverse.git
 cd claudeverse
-npm install
+npm ci
 npm run build
-npm test     # 57 tests, should all pass
+npm test
 npm link     # makes `claudeverse` available globally
 claudeverse --help
 ```

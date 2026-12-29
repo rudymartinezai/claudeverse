@@ -1,7 +1,7 @@
 {
   "name": "claudeverse",
   "version": "0.1.1",
-  "description": "One config. Every Claude interface. Connected.",
+  "description": "Sync CLAUDE.md instructions across Claude Code and browser projects with a TypeScript CLI, preserved user sections and optional daily summaries.",
   "type": "module",
   "bin": {
     "claudeverse": "./dist/bin/claudeverse.js"
@@ -11,7 +11,8 @@
     "dev": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start": "node dist/bin/claudeverse.js"
+    "start": "node dist/bin/claudeverse.js",
+    "prepack": "npm run build"
   },
   "keywords": [
     "claude",
@@ -32,7 +33,7 @@
   "homepage": "https://github.com/rudymartinezai/claudeverse",
   "bugs": "https://github.com/rudymartinezai/claudeverse/issues",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.82.0",

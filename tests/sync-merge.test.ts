@@ -1,8 +1,14 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { existsSync, rmSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { runSync } from '../src/commands/sync.js';
 import { MARKER_USER_START, MARKER_USER_END } from '../src/markers.js';
+
+// Keep all fixtures inside an isolated home, even in a checkout on another drive.
+vi.mock('node:os', async (load) => ({
+  ...await load<typeof import('node:os')>(),
+  homedir: () => TEST_DIR,
+}));
 
 const TEST_DIR = join(process.cwd(), '.test-claudeverse-merge');
 const TARGET_PATH = join(TEST_DIR, 'generated', 'eco-a', 'CLAUDE.md');

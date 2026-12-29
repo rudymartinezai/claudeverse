@@ -1,7 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { existsSync, rmSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { runSync } from '../../src/commands/sync.js';
+
+// Keep all fixtures inside an isolated home, even in a checkout on another drive.
+vi.mock('node:os', async (load) => ({
+  ...await load<typeof import('node:os')>(),
+  homedir: () => TEST_DIR,
+}));
 
 const TEST_DIR = join(process.cwd(), '.test-claudeverse-sync');
 
@@ -55,6 +61,16 @@ describe('sync command', () => {
   });
   afterEach(() => {
     if (existsSync(TEST_DIR)) rmSync(TEST_DIR, { recursive: true });
+  });
+
+  it('rejects a target outside the configured home', async () => {
+    const file = join(TEST_DIR, '.claudeverse.yaml');
+    const outside = join(TEST_DIR, '..', 'outside-sync-fixture', 'CLAUDE.md');
+    writeFileSync(file, readFileSync(file, 'utf8').replace(
+      join(TEST_DIR, 'generated', 'eco-a', 'CLAUDE.md'), outside
+    ));
+    await expect(runSync({ baseDir: TEST_DIR, skipApi: true, quiet: true }))
+      .rejects.toThrow('outside home directory');
   });
 
   it('generates Eco A output without daily logs', async () => {
